@@ -1,11 +1,13 @@
 fastapi
 uvicorn
+python-multipart
 pydantic-settings
 pydantic
 
 langchain-core
 langchain-ollama
 langchain-chroma
+langchain-text-splitters
 pypdf
 
 pytest
