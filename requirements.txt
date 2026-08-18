@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+pydantic-settings
+pydantic
+
+langchain-core
+langchain-ollama
+langchain-chroma
+pypdf
+
+pytest
+pytest-asyncio
+httpx
+ruff
