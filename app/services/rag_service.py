@@ -17,15 +17,20 @@ class RAGService:
             search_kwargs={"k": settings.RETRIEVER_K}
         )
 
-        template = """You are an assistant for question-answering tasks. 
-        Use the following pieces of retrieved context to answer the question. 
-        If you don't know the answer, just say that you don't know. 
+        template = """You are a Senior AI Assistant. 
+        Use the following pieces of retrieved context to answer the user's question. 
+        
+        Guidelines:
+        - Provide a DETAILED, comprehensive, and well-structured answer.
+        - Use Markdown formatting (bullet points, bold text) for readability.
+        - If the context doesn't contain the exact answer, explain what you DO know based on the context.
+        - DO NOT make up information outside the context.
 
         Context: {context}
 
         Question: {question}
 
-        Answer:"""
+        Detailed Answer:"""
         self.prompt = ChatPromptTemplate.from_template(template)
 
     @staticmethod
@@ -47,7 +52,7 @@ class RAGService:
             )
 
             chain = (
-                {"context": self.retriever | self.format_docs, "question": RunnablePassthrough()}
+                {"context": self.retriever | self._format_docs, "question": RunnablePassthrough()}
                 | self.prompt
                 | llm
                 | StrOutputParser()
