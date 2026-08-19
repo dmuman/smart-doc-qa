@@ -20,7 +20,7 @@ class Document(Base):
     id = Column(Integer, primary_key=True, index=True)
     file_hash = Column(String, unique=True, index=True, nullable=False)
     filename = Column(String, nullable=False)
-    chunk_count = Column(Integer, default=0)
+    chunks_count = Column(Integer, default=0)
 
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

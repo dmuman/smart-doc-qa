@@ -1,4 +1,4 @@
-from unittest.mock import AsyncMock, patch
+from unittest.mock import ANY, AsyncMock, patch
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -22,6 +22,7 @@ async def test_ask_endpoint_default_model(mock_rag_service):
     """
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post("/api/v1/ask", json={
+            "telegram_id": "test_user_123",
             "question": "What is the architecture of transformers?"
         })
 
@@ -31,8 +32,10 @@ async def test_ask_endpoint_default_model(mock_rag_service):
     assert data["model_used"] == "qwen3.5:4b"
 
     mock_rag_service.assert_called_once_with(
-        "What is the architecture of transformers?",
-        model_name="qwen3.5:4b"
+        question="What is the architecture of transformers?",
+        model_name="qwen3.5:4b",
+        telegram_id="test_user_123",
+        db=ANY
     )
 
 async def test_ask_endpoint_9b_model(mock_rag_service):
@@ -41,6 +44,7 @@ async def test_ask_endpoint_9b_model(mock_rag_service):
     """
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post("/api/v1/ask", json={
+            "telegram_id": "test_user_123",
             "question": "Explain complex technical concepts.",
             "model": "qwen3.5:9b"
         })
@@ -51,8 +55,10 @@ async def test_ask_endpoint_9b_model(mock_rag_service):
     assert data["model_used"] == "qwen3.5:9b"
 
     mock_rag_service.assert_called_once_with(
-        "Explain complex technical concepts.",
-        model_name="qwen3.5:9b"
+        question="Explain complex technical concepts.",
+        model_name="qwen3.5:9b",
+        telegram_id="test_user_123",
+        db=ANY
     )
 
 async def test_ask_endpoint_invalid_model(mock_rag_service):
@@ -61,6 +67,7 @@ async def test_ask_endpoint_invalid_model(mock_rag_service):
     """
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post("/api/v1/ask", json={
+            "telegram_id": "test_user_123",
             "question": "How are you?",
             "model": "gpt-4"
         })
@@ -74,6 +81,7 @@ async def test_ask_endpoint_short_question(mock_rag_service):
     """
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         response = await ac.post("/api/v1/ask", json={
+            "telegram_id": "test_user_123",
             "question": "Hi"
         })
     

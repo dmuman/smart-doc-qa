@@ -17,11 +17,13 @@ async def run_test():
         try:
             with open(TEST_PDF_PATH, "rb") as f: # noqa: ASYNC230
                 files = {"file": ("transformers.pdf", f, "application/pdf")}
-                response = await client.post(f"{BASE_URL}/upload", files=files)
+                data = {"telegram_id": "test_user_123"}
+                response = await client.post(f"{BASE_URL}/upload", files=files, data=data)
             
             response.raise_for_status()
-            data = response.json()
-            print(f"Upload Success! Chunks processed: {data['chunks_processed']}")
+            resp_data = response.json()
+            print(f"Upload Status: {resp_data['status'].upper()}! Chunks: {resp_data['chunks_processed']}")
+            print(f"Message: {resp_data['message']}")
             print(f"Time: {time.time() - start_time:.2f}s")
             
         except FileNotFoundError:
@@ -37,6 +39,7 @@ async def run_test():
         
         try:
             payload = {
+                "telegram_id": "test_user_123",
                 "question": question,
                 "model": "qwen3.5:4b"
             }
