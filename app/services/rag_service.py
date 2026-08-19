@@ -27,7 +27,9 @@ class RAGService:
         - Provide a DETAILED, comprehensive, and well-structured answer.
         - Use Markdown formatting (bullet points, bold text) for readability.
         - If the context doesn't contain the exact answer, explain what you DO know based on the context.
+        - If the context is empty or you cannot find the answer in the context, strictly say: 'I couldn't find enough information in the uploaded documents to answer that.'
         - DO NOT make up information outside the context.
+        - DO NOT leave the answer blank. DO NOT hallucinate.
 
         Context: {context}
 

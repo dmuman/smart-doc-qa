@@ -8,6 +8,8 @@ from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
 from aiogram.filters import CommandStart
 from aiogram.types import Message
 
+from bot.utils import format_for_telegram
+
 router = Router()
 logger = logging.getLogger(__name__)
 
@@ -24,7 +26,7 @@ async def cmd_start(message: Message):
         "2. Ask me any **questions** about the documents you uploaded.\n\n"
         "Your files are private and securely isolated."
     )
-    await message.answer(welcome_text, parse_mode="Markdown")
+    await message.answer(welcome_text, parse_mode="HTML")
 
 
 @router.message(F.document)
@@ -99,16 +101,17 @@ async def handle_question(message: Message):
             response.raise_for_status()
             result = response.json()
 
-            answer = result.get("answer", "No answer provided.")
+            raw_answer = result.get("answer", "No answer provided.")
             model_used = result.get("model_used", "unknown")
 
-            final_text = f"{answer}\n\n*_{model_used}_*"
+            safe_html_answer = format_for_telegram(raw_answer)
+            final_text = f"{safe_html_answer}\n\n<i>[{model_used}]</i>"
 
             try:
-                await thinking_msg.edit_text(final_text, parse_mode="Markdown")
-            except TelegramBadRequest:
-                logger.warning("Telegram rejected Markdown formatting, sending as plain text.")
-                await thinking_msg.edit_text(final_text)
+                await thinking_msg.edit_text(final_text, parse_mode="HTML")
+            except TelegramBadRequest as e:
+                logger.warning(f"Telegram rejected HTML formatting: {e}")
+                await thinking_msg.edit_text(raw_answer)
 
     except httpx.HTTPStatusError as e:
         if e.response.status_code == 500:
