@@ -18,3 +18,6 @@ ruff
 sqlalchemy
 asyncpg
 alembic
+
+aiogram
+aiofiles
