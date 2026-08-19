@@ -1,13 +1,26 @@
 version: '3.8'
 
 services:
+  db:
+    image: postgres:15-alpine
+    container_name: smart-doc-postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
   api:
     build: .
     container_name: smart-doc-api
     network_mode: "host"
-    environment:
-      - OLLAMA_BASE_URL=http://localhost:11434
-      - CHROMA_PERSIST_DIR=./chroma_db
+    env_file:
+      - .env
     volumes:
       - ./chroma_db:/app/chroma_db
-    restart: unless-stopped
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
