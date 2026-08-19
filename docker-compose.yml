@@ -21,6 +21,15 @@ services:
       - ./chroma_db:/app/chroma_db
     depends_on:
       - db
+  bot:
+    build: .
+    container_name: smart-doc-bot
+    network_mode: "host"
+    command: python -m bot.main
+    env_file:
+      - .env
+    depends_on:
+      - api
 
 volumes:
   postgres_data:
